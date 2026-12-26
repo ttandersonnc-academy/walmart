@@ -1,0 +1,48 @@
+{{ config(
+    materialized='incremental',
+    incremental_strategy='merge',
+    unique_key=['date', 'isholiday'],
+    alias='walmart_date_dim',
+    schema='SILVER'
+) }}
+
+
+WITH deptdate AS (
+
+    SELECT * FROM {{ ref('department') }}
+
+),
+
+deduped AS (
+    -- Same store/dept/week can appear in more than one file; keep the latest
+    SELECT ROW_NUMBER() OVER (PARTITION BY date, isholiday ORDER BY date asc) as date_id
+        ,date                                AS Date
+        ,isholiday                           AS Isholiday
+        ,source_file_name                    AS source_file_name
+        ,source_file_row_number              AS source_file_row_number
+        ,INSERT_DTS                          AS bronze_insert_dts
+    FROM deptdate
+    QUALIFY ROW_NUMBER() OVER (
+        PARTITION BY date, isholiday
+        ORDER BY bronze_insert_dts DESC,
+                 source_file_name DESC,
+                 source_file_row_number DESC
+    ) = 1
+
+)
+
+SELECT
+    date_id
+    ,date
+    ,Isholiday
+    ,source_file_name
+    ,source_file_row_number
+    ,CURRENT_TIMESTAMP()::TIMESTAMP_NTZ          AS insert_dts
+    ,CURRENT_TIMESTAMP()::TIMESTAMP_NTZ          AS update_dts
+FROM deduped
+
+{% if is_incremental() %}
+-- Only touch rows bronze has loaded since the last silver run
+  WHERE bronze_insert_dts > (SELECT COALESCE(MAX(update_dts), '1900-01-01'::TIMESTAMP_NTZ) FROM {{ this }})
+{% endif %}
+

@@ -18,6 +18,7 @@ vars:
    # Regexes picking each table's CSV files out of stage_name (case-sensitive)
    dept_file_pattern: '.*department.*[.]csv'
    store_file_pattern: '.*stores.*[.]csv'
+   fact_file_pattern: '.*fact.*[.]csv'
 
 
 # These configurations specify where dbt should look for different types of files.

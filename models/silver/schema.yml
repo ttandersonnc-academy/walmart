@@ -32,3 +32,20 @@ models:
     columns:
       - name: store_id
         tests:                
+  - name: walmart_fact_table
+    description: "Cleansed, de-duplicated, data typed and upserted fact data"
+    columns:
+      - name: store_id
+        tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('store')
+                field: store
+      - name: dept_id
+        tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('department')
+                field: dept
