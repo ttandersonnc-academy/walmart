@@ -2,7 +2,7 @@
     materialized='incremental',
     incremental_strategy='merge',
     unique_key=['store_id', 'dept_id'],
-    merge_update_columns=['store_type','store_size','source_file_name','update_dts'],
+    merge_update_columns=['store_type','store_size','update_dts'],
     alias='walmart_store_dim',
     schema='SILVER'
 ) }}
@@ -27,15 +27,14 @@ joined AS (
         d.dept as dept_id,
         s.type as store_type, 
         s.size as store_size,
-        d.source_file_name,
-        d.source_file_row_number,
+        d.SOURCE_FILE_NAME as source_file_name,
+        d.SOURCE_FILE_ROW_NUMBER as source_file_row_number,
         d.insert_dts as bronze_insert_dts
     FROM dept d
     LEFT JOIN str s
         ON d.STORE = s.STORE
 
 ),
-
 
 deduped AS (
 
@@ -51,17 +50,19 @@ deduped AS (
 
 )
 
-SELECT
+SELECT DISTINCT
     store_id 
     ,dept_id
     ,store_type
     ,store_size
+    ,source_file_name
+    ,source_file_row_number
     ,CURRENT_TIMESTAMP()::TIMESTAMP_NTZ          AS insert_dts
     ,CURRENT_TIMESTAMP()::TIMESTAMP_NTZ          AS update_dts
 FROM deduped
 
 {% if is_incremental() %}
 -- Only touch rows bronze has loaded since the last silver run
- WHERE bronze_insert_dts > (SELECT COALESCE(MAX(update_dts), '1900-01-01'::TIMESTAMP_NTZ) FROM {{ this }})
+    WHERE bronze_insert_dts > (SELECT COALESCE(MAX(update_dts), '1900-01-01'::TIMESTAMP_NTZ) FROM {{ this }})
 {% endif %}
 

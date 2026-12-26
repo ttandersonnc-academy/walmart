@@ -2,7 +2,7 @@ version: 2
 
 models:
   - name: department
-    description: "dbt model to create the department detail raw table"
+    description: "dbt model to create the department detail raw data"
     columns:
       - name: STORE
         tests:
@@ -15,9 +15,16 @@ models:
           - not_null
 
   - name: store
-    description: "dbt model to create the store detail raw table"
+    description: "dbt model to create the store detail raw data"
     columns:
       - name: STORE
         tests:
           # - unique
+          - not_null
+
+  - name: fact
+    description: "dbt model to create the fact raw data"
+    columns:
+      - name: store
+        tests:
           - not_null

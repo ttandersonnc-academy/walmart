@@ -10,3 +10,5 @@ sources:
         description: "Weekly sales by store and department, as landed from department CSV files"
       - name: STORE
         description: "Store type and size, as landed from stores CSV files"
+      - name: FACT
+        description: "Store,Date,Temperature,Fuel_Price,MarkDown1,MarkDown2,MarkDown3,MarkDown4,MarkDown5,CPI,Unemployment,IsHoliday as landed from fact CSV files"        
