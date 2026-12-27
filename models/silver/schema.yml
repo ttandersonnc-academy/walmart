@@ -55,3 +55,15 @@ models:
       - name: date_id
         tests:
           - not_null
+  - name: walmart_fact_changes
+    description: "Every change recorded by the walmart_fact_table snapshot, with old and new values. Filter on is_latest_run for the most recent build."
+    columns:
+      - name: change_type
+        tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ['updated', 'inserted', 'deleted']
+      - name: change_run
+        tests:
+          - not_null
