@@ -30,8 +30,8 @@ joined AS (
         d.SOURCE_FILE_NAME as source_file_name,
         d.SOURCE_FILE_ROW_NUMBER as source_file_row_number,
         d.insert_dts as bronze_insert_dts
-    FROM dept d
-    LEFT JOIN str s
+    FROM str s
+    LEFT JOIN dept d
         ON d.STORE = s.STORE
 
 ),

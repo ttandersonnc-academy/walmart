@@ -1,8 +1,8 @@
 {{ config(
     materialized='incremental',
     incremental_strategy='merge',
-    unique_key=['store_id', 'dept_id'],
-    merge_update_columns=['store_date','Store_Weekly_sales','Fuel_price','Store_temperature','Unemployment','CPI','Markdown1','Markdown2','Markdown3','Markdown4','Markdown5'],
+    unique_key=['store_id', 'dept_id','store_date'],
+    merge_update_columns=['Store_Weekly_sales','Fuel_price','Store_temperature','Unemployment','CPI','Markdown1','Markdown2','Markdown3','Markdown4','Markdown5'],
     alias='walmart_fact_table',
     schema='SILVER'
 ) }}
@@ -42,7 +42,7 @@ joined AS (
     JOIN PC_DBT_DB.SILVER.DEPARTMENT d
         ON f.store = d.store_id      
         and f.date = d.sales_date
-    WHERE f.store = 1 
+    -- WHERE f.store = 1 
     ORDER BY 1,2,3         
 )
 
