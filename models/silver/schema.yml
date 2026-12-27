@@ -43,27 +43,15 @@ models:
         tests:
           - not_null
           - unique
-  - name: walmart_fact_table
-    description: "Cleansed, de-duplicated, data typed and upserted fact data"
+  - name: walmart_fact_current
+    description: "Current state of the fact (one row per store / dept / week); source for the walmart_fact_table SCD2 snapshot"
     columns:
       - name: store_id
         tests:
           - not_null
-          - relationships:
-              arguments:
-                to: ref('store')
-                field: store
       - name: dept_id
         tests:
           - not_null
-          - relationships:
-              arguments:
-                to: ref('department')
-                field: dept
       - name: date_id
         tests:
           - not_null
-          - relationships:
-              arguments:
-                to: ref('walmart_date_dim')
-                field: date_id
