@@ -28,7 +28,7 @@ CREATE TRANSIENT TABLE IF NOT EXISTS {{ tbl }} (
 );
 
 -- TRUNCATE TABLE {{ tbl }};
--- DONT truncate table if a file doenst exist
+-- DONT truncate table if a file doesnt exist
 DELETE FROM {{ tbl }}
 WHERE EXISTS (
     SELECT 1
