@@ -18,9 +18,10 @@ deduped AS (
     -- One row per week; every store/dept row repeats the date, keep the latest
     -- date_id is a smart key (YYYYMMDD) so it is the same on every run and
     -- the fact table can compute it from the date without a lookup
-    SELECT TO_NUMBER(TO_CHAR(date, 'YYYYMMDD'))  AS date_id
-        ,date                                AS Date
-        ,isholiday                           AS Isholiday
+    -- Bronze passes every column through as text; cast to real types here
+    SELECT TO_NUMBER(TO_CHAR(date::DATE, 'YYYYMMDD'))  AS date_id
+        ,date::DATE                          AS Date
+        ,isholiday::BOOLEAN                  AS Isholiday
         ,source_file_name                    AS source_file_name
         ,source_file_row_number              AS source_file_row_number
         ,INSERT_DTS                          AS bronze_insert_dts

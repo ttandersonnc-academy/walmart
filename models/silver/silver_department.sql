@@ -29,11 +29,12 @@ WITH source AS (
 renamed AS (
 
     SELECT
-        STORE                               AS store_id,
-        DEPT                                AS dept_id,
-        DATE                                AS sales_date,
-        COALESCE(WEEKLY_SALES, 0)           AS weekly_sales,
-        COALESCE(ISHOLIDAY, FALSE)          AS is_holiday,
+        -- Bronze passes every column through as text; cast to real types here
+        STORE::NUMBER                               AS store_id,
+        DEPT::NUMBER                                AS dept_id,
+        DATE::DATE                                  AS sales_date,
+        COALESCE(WEEKLY_SALES::NUMBER(18,2), 0)     AS weekly_sales,
+        COALESCE(ISHOLIDAY::BOOLEAN, FALSE)         AS is_holiday,
         SOURCE_FILE_NAME                    AS source_file_name,
         SOURCE_FILE_ROW_NUMBER              AS source_file_row_number,
         INSERT_DTS                          AS bronze_insert_dts
