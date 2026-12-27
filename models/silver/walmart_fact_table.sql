@@ -16,7 +16,7 @@ WITH fact AS (
 
 dept AS (
 
-    SELECT * FROM {{ ref('department') }}
+    SELECT * FROM {{ ref('silver_department') }}
 
 ),
 
@@ -39,7 +39,7 @@ joined AS (
         ,f.source_file_row_number        
         ,f.insert_dts as bronze_insert_dts
     FROM fact f
-    JOIN PC_DBT_DB.SILVER.DEPARTMENT d
+    JOIN dept d
         ON f.store = d.store_id      
         and f.date = d.sales_date
     -- WHERE f.store = 1 
