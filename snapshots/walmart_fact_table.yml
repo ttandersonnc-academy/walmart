@@ -13,6 +13,9 @@ snapshots:
     config:
       schema: SILVER
       alias: walmart_fact_table
+      # Permanent, not transient: this table holds history that cannot be
+      # rebuilt from the CSVs, so it gets Snowflake's 7-day Fail-safe.
+      transient: false
       unique_key: [store_id, dept_id, date_id]
       strategy: check
       # Only real measures: a new version is created when one of these changes.
