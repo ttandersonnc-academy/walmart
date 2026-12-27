@@ -32,6 +32,17 @@ models:
     columns:
       - name: store_id
         tests:                
+  - name: walmart_date_dim
+    description: "One row per sales week (SCD1). date_id is the date as a YYYYMMDD integer."
+    columns:
+      - name: date_id
+        tests:
+          - not_null
+          - unique
+      - name: date
+        tests:
+          - not_null
+          - unique
   - name: walmart_fact_table
     description: "Cleansed, de-duplicated, data typed and upserted fact data"
     columns:

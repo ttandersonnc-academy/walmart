@@ -1,7 +1,8 @@
 {{ config(
     materialized='incremental',
     incremental_strategy='merge',
-    unique_key=['date', 'isholiday'],
+    unique_key='date_id',
+    merge_update_columns=['isholiday', 'source_file_name', 'source_file_row_number', 'update_dts'],
     alias='walmart_date_dim',
     schema='SILVER'
 ) }}
@@ -14,8 +15,10 @@ WITH deptdate AS (
 ),
 
 deduped AS (
-    -- Same store/dept/week can appear in more than one file; keep the latest
-    SELECT ROW_NUMBER() OVER (PARTITION BY date, isholiday ORDER BY date asc) as date_id
+    -- One row per week; every store/dept row repeats the date, keep the latest
+    -- date_id is a smart key (YYYYMMDD) so it is the same on every run and
+    -- the fact table can compute it from the date without a lookup
+    SELECT TO_NUMBER(TO_CHAR(date, 'YYYYMMDD'))  AS date_id
         ,date                                AS Date
         ,isholiday                           AS Isholiday
         ,source_file_name                    AS source_file_name
@@ -23,7 +26,7 @@ deduped AS (
         ,INSERT_DTS                          AS bronze_insert_dts
     FROM deptdate
     QUALIFY ROW_NUMBER() OVER (
-        PARTITION BY date, isholiday
+        PARTITION BY date
         ORDER BY bronze_insert_dts DESC,
                  source_file_name DESC,
                  source_file_row_number DESC
