@@ -10,9 +10,9 @@
 ) }}
 
 SELECT
-    STORE::NUMBER  AS STORE,
-    TYPE           AS TYPE,
-    SIZE::NUMBER   AS SIZE,
+    STORE,
+    TYPE,
+    SIZE,
     INSERT_DTS,
     UPDATE_DTS,
     SOURCE_FILE_NAME,

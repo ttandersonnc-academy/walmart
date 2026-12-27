@@ -60,3 +60,10 @@ models:
               arguments:
                 to: ref('department')
                 field: dept
+      - name: date_id
+        tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('walmart_date_dim')
+                field: date_id

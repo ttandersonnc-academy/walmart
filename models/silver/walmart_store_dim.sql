@@ -22,17 +22,20 @@ str AS (
 
 joined AS (
 
-     SELECT DISTINCT 
-        s.store as store_id, 
-        d.dept as dept_id,
-        s.type as store_type, 
-        s.size as store_size,
+     -- Bronze department passes columns through as text; cast to real types
+     -- here. The store casts match bronze store and keep this model working
+     -- if bronze store stops casting too.
+     SELECT DISTINCT
+        s.store::NUMBER as store_id,
+        d.dept::NUMBER as dept_id,
+        s.type::VARCHAR as store_type,
+        s.size::NUMBER as store_size,
         d.SOURCE_FILE_NAME as source_file_name,
         d.SOURCE_FILE_ROW_NUMBER as source_file_row_number,
         d.insert_dts as bronze_insert_dts
     FROM str s
     LEFT JOIN dept d
-        ON d.STORE = s.STORE
+        ON d.STORE::NUMBER = s.STORE::NUMBER
 
 ),
 

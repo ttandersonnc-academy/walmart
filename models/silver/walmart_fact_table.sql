@@ -1,7 +1,7 @@
 {{ config(
     materialized='incremental',
     incremental_strategy='merge',
-    unique_key=['store_id', 'dept_id','store_date'],
+    unique_key=['store_id', 'dept_id', 'date_id'],
     merge_update_columns=['Store_Weekly_sales','Fuel_price','Store_temperature','Unemployment','CPI','Markdown1','Markdown2','Markdown3','Markdown4','Markdown5'],
     alias='walmart_fact_table',
     schema='SILVER'
@@ -24,24 +24,26 @@ joined AS (
      SELECT DISTINCT 
         d.Store_id  
         ,Dept_id
-        ,f.date AS store_date
-        ,Weekly_sales as Store_Weekly_sales
-        ,Fuel_price
-        ,Temperature as Store_temperature
-        ,Unemployment
-        ,CPI
-        ,Markdown1
-        ,Markdown2
-        ,Markdown3
-        ,Markdown4
-        ,Markdown5
+        -- FK to walmart_date_dim; same YYYYMMDD formula as the dim
+        ,TO_NUMBER(TO_CHAR(d.sales_date, 'YYYYMMDD')) AS date_id
+        ,f.date::DATE AS store_date
+        ,d.Weekly_sales as Store_Weekly_sales    -- already NUMBER(18,2) in silver_department
+        ,TRY_TO_DECIMAL(f.Fuel_price, 6, 3)          AS Fuel_price
+        ,TRY_TO_DECIMAL(f.Temperature, 6, 2)         AS Store_temperature
+        ,TRY_TO_DECIMAL(f.Unemployment, 6, 3)        AS Unemployment
+        ,TRY_TO_DECIMAL(f.CPI, 12, 7)                AS CPI
+        ,TRY_TO_DECIMAL(f.Markdown1, 18, 2)          AS Markdown1
+        ,TRY_TO_DECIMAL(f.Markdown2, 18, 2)          AS Markdown2
+        ,TRY_TO_DECIMAL(f.Markdown3, 18, 2)          AS Markdown3
+        ,TRY_TO_DECIMAL(f.Markdown4, 18, 2)          AS Markdown4
+        ,TRY_TO_DECIMAL(f.Markdown5, 18, 2)          AS Markdown5
         ,f.source_file_name
         ,f.source_file_row_number        
         ,f.insert_dts as bronze_insert_dts
     FROM fact f
     JOIN dept d
-        ON f.store = d.store_id      
-        and f.date = d.sales_date
+        ON f.store::NUMBER = d.store_id
+        and f.date::DATE = d.sales_date
     -- WHERE f.store = 1 
     ORDER BY 1,2,3         
 )
@@ -49,6 +51,7 @@ joined AS (
 SELECT DISTINCT
     Store_id
     ,Dept_id
+    ,date_id
     ,Store_date
     ,Store_Weekly_sales
     ,Fuel_price
