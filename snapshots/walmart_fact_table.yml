@@ -1,0 +1,61 @@
+# SCD2 fact table. Each `dbt snapshot` compares walmart_fact_current with the
+# current version of every store / dept / week:
+#   - a measure changed  -> the current row gets vrsn_end_date, and a new row
+#                           is inserted with vrsn_start_date and no end date
+#   - a new key          -> inserted as its first version
+#   - a key disappeared  -> its current row gets vrsn_end_date (hard_deletes)
+# Current rows are the ones WHERE vrsn_end_date IS NULL.
+
+snapshots:
+  - name: walmart_fact_table
+    description: "Walmart fact table, SCD2: every version of each store / dept / week, with vrsn_start_date and vrsn_end_date"
+    relation: ref('walmart_fact_current')
+    config:
+      schema: SILVER
+      alias: walmart_fact_table
+      unique_key: [store_id, dept_id, date_id]
+      strategy: check
+      # Only real measures: a new version is created when one of these changes.
+      # Never add source_file_* or timestamps here, or every run makes a new version.
+      check_cols:
+        - store_weekly_sales
+        - fuel_price
+        - store_temperature
+        - unemployment
+        - cpi
+        - markdown1
+        - markdown2
+        - markdown3
+        - markdown4
+        - markdown5
+      hard_deletes: invalidate
+      snapshot_meta_column_names:
+        dbt_valid_from: vrsn_start_date
+        dbt_valid_to: vrsn_end_date
+        dbt_updated_at: update_dts
+        dbt_scd_id: scd_id
+    columns:
+      - name: store_id
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('store')
+                field: store
+      - name: dept_id
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('department')
+                field: dept
+      - name: date_id
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('walmart_date_dim')
+                field: date_id
+      - name: vrsn_start_date
+        data_tests:
+          - not_null
