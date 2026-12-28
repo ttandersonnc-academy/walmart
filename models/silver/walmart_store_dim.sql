@@ -32,7 +32,11 @@ joined AS (
         s.size::NUMBER as store_size,
         d.SOURCE_FILE_NAME as source_file_name,
         d.SOURCE_FILE_ROW_NUMBER as source_file_row_number,
-        d.insert_dts as bronze_insert_dts
+        d.insert_dts as bronze_insert_dts,
+        -- Where the store row came from, to pick the latest store row below
+        s.insert_dts as store_insert_dts,
+        s.SOURCE_FILE_NAME as store_source_file_name,
+        s.SOURCE_FILE_ROW_NUMBER as store_source_file_row_number
     FROM str s
     LEFT JOIN dept d
         ON d.STORE::NUMBER = s.STORE::NUMBER
@@ -41,12 +45,19 @@ joined AS (
 
 deduped AS (
 
-    -- Same store/dept/week can appear in more than one file; keep the latest
+    -- Exactly one row per key (store_id, dept_id), as the MERGE requires.
+    -- Partition by the key only: if store_type or store_size were in the
+    -- partition, two versions of a store (e.g. two stores files with different
+    -- sizes) would both survive and the MERGE would fail on duplicate keys.
+    -- The latest store row wins, then the latest department row.
     SELECT *
     FROM joined
     QUALIFY ROW_NUMBER() OVER (
-        PARTITION BY store_id, dept_id, store_type, store_size
-        ORDER BY bronze_insert_dts DESC,
+        PARTITION BY store_id, dept_id
+        ORDER BY store_insert_dts DESC,
+                 store_source_file_name DESC,
+                 store_source_file_row_number DESC,
+                 bronze_insert_dts DESC,
                  source_file_name DESC,
                  source_file_row_number DESC
     ) = 1
