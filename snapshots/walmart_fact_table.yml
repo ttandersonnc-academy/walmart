@@ -59,6 +59,14 @@ snapshots:
               arguments:
                 to: ref('walmart_date_dim')
                 field: date_id
+      - name: store_size
+        description: "Store size from walmart_store_dim when this version was inserted (a size change does not create a new version)"
+        data_tests:
+          - not_null
+      - name: insert_dts
+        description: "When this version was inserted into the snapshot"
+        data_tests:
+          - not_null
       - name: vrsn_start_date
         data_tests:
           - not_null
