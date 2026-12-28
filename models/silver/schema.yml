@@ -7,10 +7,13 @@ models:
       - name: store_id
         tests:
           - not_null
+          # FK to the store dimension, not bronze: bronze is reloaded from
+          # whatever CSV is in S3, so testing against it fails on any partial
+          # upload even when silver is fine.
           - relationships:
               arguments:
-                to: ref('store')
-                field: STORE
+                to: ref('walmart_store_dim')
+                field: store_id
       - name: dept_id
         tests:
           - not_null
@@ -28,10 +31,14 @@ models:
                 values: [true, false]
                 quote: false
   - name: walmart_store_dim
-    description: "Cleansed, de-duplicated weekly sales by store and department (SILVER.DEPARTMENT)"
+    description: "One row per store and department (SCD1), with store type and size. Key: (store_id, dept_id)."
     columns:
       - name: store_id
-        tests:                
+        tests:
+          - not_null
+      - name: dept_id
+        tests:
+          - not_null
   - name: walmart_date_dim
     description: "One row per sales week (SCD1). date_id is the date as a YYYYMMDD integer."
     columns:

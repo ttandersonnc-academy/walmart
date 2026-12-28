@@ -38,20 +38,19 @@ snapshots:
         dbt_updated_at: update_dts
         dbt_scd_id: scd_id
     columns:
+      # Foreign keys are tested against the dimensions, not bronze. The full
+      # (store_id, dept_id) key is checked against walmart_store_dim by
+      # tests/walmart_fact_table_store_dept_in_store_dim.sql.
       - name: store_id
         data_tests:
           - not_null
           - relationships:
               arguments:
-                to: ref('store')
-                field: store
+                to: ref('walmart_store_dim')
+                field: store_id
       - name: dept_id
         data_tests:
           - not_null
-          - relationships:
-              arguments:
-                to: ref('department')
-                field: dept
       - name: date_id
         data_tests:
           - not_null
